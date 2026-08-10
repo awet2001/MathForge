@@ -2,7 +2,7 @@ name: Browser smoke
 
 on:
   push:
-    branches: ["agent/browser-smoke-fix"]
+    branches: ["agent/curriculum-granularity-v5"]
   pull_request:
     branches: ["main"]
 
@@ -11,33 +11,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check mf5-data.js
+          node --check mf5-app.js
       - name: Locate Chrome
         run: |
           command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser
-      - name: Load MathForge through file URL
+      - name: Load MathForge v5 through file URL
         shell: bash
         run: |
           set -euo pipefail
           CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
           URL="file://${GITHUB_WORKSPACE}/index.html"
-          "$CHROME" --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=1500 --dump-dom "$URL" > /tmp/mathforge-dom.html 2> /tmp/mathforge-chrome.log || {
+          "$CHROME" --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=1800 --dump-dom "$URL" > /tmp/mathforge-dom.html 2> /tmp/mathforge-chrome.log || {
             cat /tmp/mathforge-chrome.log
             exit 1
           }
-          echo '--- DOM ---'
-          head -c 5000 /tmp/mathforge-dom.html
+          echo '--- rendered app excerpt ---'
+          grep -o '<div id="app">.*' /tmp/mathforge-dom.html | head -c 5000 || true
           echo
           echo '--- Chrome log ---'
           cat /tmp/mathforge-chrome.log || true
-          if grep -q '<div id="app"><section class="boot-error"' /tmp/mathforge-dom.html; then
-            echo "MathForge reached the boot-error screen."
+          if grep -q '<div id="app"><section class="boot-error-v5"' /tmp/mathforge-dom.html; then
+            echo "MathForge v5 reached the boot-error screen."
             exit 1
           fi
-          if ! grep -q '<div id="app"><div class="app">' /tmp/mathforge-dom.html; then
-            echo "MathForge application shell did not render."
+          if ! grep -q '<div id="app"><div class="mf-app">' /tmp/mathforge-dom.html; then
+            echo "MathForge v5 application shell did not render."
             exit 1
           fi
-          if ! grep -q "YOUR MATH WORLD IS ACTIVE" /tmp/mathforge-dom.html; then
-            echo "MathForge home screen did not render."
+          if ! grep -q 'Build real math power' /tmp/mathforge-dom.html; then
+            echo "MathForge v5 home screen did not render."
             exit 1
           fi
