@@ -1,0 +1,39 @@
+name: Browser smoke
+
+on:
+  push:
+    branches: ["agent/browser-smoke-fix"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate Chrome
+        run: |
+          command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser
+      - name: Load MathForge through file URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
+          URL="file://${GITHUB_WORKSPACE}/index.html"
+          "$CHROME" --headless=new --no-sandbox --disable-gpu --allow-file-access-from-files --virtual-time-budget=1500 --dump-dom "$URL" > /tmp/mathforge-dom.html 2> /tmp/mathforge-chrome.log || {
+            cat /tmp/mathforge-chrome.log
+            exit 1
+          }
+          echo '--- DOM ---'
+          head -c 5000 /tmp/mathforge-dom.html
+          echo
+          echo '--- Chrome log ---'
+          cat /tmp/mathforge-chrome.log || true
+          if grep -q "MathForge boot error" /tmp/mathforge-dom.html; then
+            echo "MathForge reached the boot-error screen."
+            exit 1
+          fi
+          if ! grep -q "TRAINING SYSTEM ACTIVE" /tmp/mathforge-dom.html; then
+            echo "MathForge home screen did not render."
+            exit 1
+          fi
