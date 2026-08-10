@@ -1,33 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0a1220" />
-  <meta name="description" content="MathForge — a game-like mathematics trainer from foundations to advanced mathematics." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08101e">
+  <meta name="description" content="MathForge — a game-like structured mathematics trainer from foundations to advanced mathematics.">
   <title>MathForge</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="improvements.css" />
-  <link rel="stylesheet" href="game-theme.css" />
+  <link rel="stylesheet" href="mf5.css">
 </head>
 <body>
   <div id="app"></div>
   <script>
     window.__mathForgeBootErrors=[];
-    window.addEventListener('error',function(e){window.__mathForgeBootErrors.push(e.message||'Unknown error')});
+    window.addEventListener('error',function(e){
+      window.__mathForgeBootErrors.push((e.message||'Unknown error')+(e.filename?' @ '+e.filename+':'+e.lineno:''));
+    });
   </script>
-  <script src="trainer-data.js"></script>
-  <script src="trainer-engine.js"></script>
-  <script src="trainer-ui-v4.js"></script>
+  <script src="mf5-data.js"></script>
+  <script src="mf5-app.js"></script>
   <script>
     setTimeout(function(){
       var root=document.getElementById('app');
-      if(root && !root.innerHTML.trim()){
+      if(root && !root.querySelector('.mf-app')){
         var errors=(window.__mathForgeBootErrors||[]).join('\n')||'The trainer did not render.';
-        root.innerHTML='<section class="boot-error"><b>MathForge boot error</b><h1>The app failed to start.</h1><p>This screen is intentional: MathForge will no longer fail as a silent blank page. Pull the latest main branch or open the browser console for more detail.</p><code></code></section>';
-        root.querySelector('code').textContent=errors;
+        root.innerHTML='<section class="boot-error-v5" style="max-width:720px;margin:12vh auto;padding:28px;border:1px solid #ff759044;border-radius:18px;background:#171425;color:#fff;font-family:system-ui"><b style="color:#ff8fa6">MATHFORGE BOOT ERROR</b><h1>The app failed to start.</h1><p style="color:#aeb7c7">MathForge caught a browser startup failure instead of leaving a blank screen.</p><pre style="white-space:pre-wrap;background:#05070c;padding:12px;border-radius:9px;color:#ffd7df"></pre></section>';
+        root.querySelector('pre').textContent=errors;
       }
-    },80);
+    },120);
   </script>
 </body>
 </html>
