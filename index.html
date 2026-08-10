@@ -1,29 +1,31 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#08101e">
-  <meta name="description" content="MathForge — a game-like structured mathematics trainer from foundations to advanced mathematics.">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07101d" />
+  <meta name="description" content="MathForge v6 — a generative mathematics trainer with computed validation." />
   <title>MathForge</title>
-  <link rel="stylesheet" href="mf5.css">
+  <link rel="stylesheet" href="mf5.css" />
+  <link rel="stylesheet" href="mf6.css" />
 </head>
 <body>
   <div id="app"></div>
   <script>
     window.__mathForgeBootErrors=[];
     window.addEventListener('error',function(e){
-      window.__mathForgeBootErrors.push((e.message||'Unknown error')+(e.filename?' @ '+e.filename+':'+e.lineno:''));
+      window.__mathForgeBootErrors.push((e.message||'Unknown error')+(e.filename?' @ '+e.filename:''));
     });
   </script>
-  <script src="mf5-data.js"></script>
-  <script src="mf5-app.js"></script>
+  <script src="mf6-curriculum.js"></script>
+  <script src="mf6-math-engine.js"></script>
+  <script src="mf6-app.js"></script>
   <script>
     setTimeout(function(){
       var root=document.getElementById('app');
-      if(root && !root.querySelector('.mf-app')){
-        var errors=(window.__mathForgeBootErrors||[]).join('\n')||'The trainer did not render.';
-        root.innerHTML='<section class="boot-error-v5" style="max-width:720px;margin:12vh auto;padding:28px;border:1px solid #ff759044;border-radius:18px;background:#171425;color:#fff;font-family:system-ui"><b style="color:#ff8fa6">MATHFORGE BOOT ERROR</b><h1>The app failed to start.</h1><p style="color:#aeb7c7">MathForge caught a browser startup failure instead of leaving a blank screen.</p><pre style="white-space:pre-wrap;background:#05070c;padding:12px;border-radius:9px;color:#ffd7df"></pre></section>';
+      if(root && (!window.__MF6_READY__ || !root.querySelector('.mf-app.v6'))){
+        var errors=(window.__mathForgeBootErrors||[]).join('\n')||'The v6 application did not reach ready state.';
+        root.innerHTML='<section class="boot-error-v6" style="margin:8vh auto;max-width:820px;padding:30px;color:#fff;background:#161d2d;border:1px solid #ff748655;border-radius:18px;font-family:system-ui"><b style="color:#ff8594">MathForge v6 boot error</b><h1>The generated math engine failed to start.</h1><p>The app intentionally stopped instead of silently showing a broken trainer.</p><pre style="white-space:pre-wrap;color:#ffb2ba"></pre></section>';
         root.querySelector('pre').textContent=errors;
       }
     },120);
