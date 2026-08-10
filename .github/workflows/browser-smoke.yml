@@ -36,11 +36,11 @@ jobs:
           echo
           echo '--- Chrome log ---'
           cat /tmp/mathforge-chrome.log || true
-          if grep -q '<section class="boot-error-v6"' /tmp/mathforge-dom.html; then
+          if grep -q '<div id="app"><section class="boot-error-v6"' /tmp/mathforge-dom.html; then
             echo "MathForge v6 reached the boot-error screen."
             exit 1
           fi
-          if ! grep -q '<div class="mf-app v6">' /tmp/mathforge-dom.html; then
+          if ! grep -q '<div id="app"><div class="mf-app v6">' /tmp/mathforge-dom.html; then
             echo "MathForge v6 application shell did not render."
             exit 1
           fi
